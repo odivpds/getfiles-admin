@@ -101,8 +101,8 @@
 
     <!-- Output Box (Muncul Jika Ada Hasil) -->
     <div v-if="generatedText" class="mt-14 md:mt-16 bg-[#151b28] border border-gray-700/50 rounded-xl p-4 md:p-6 shadow-2xl relative">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Kolom Kiri: Teks Link -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Kolom 1: Teks Link -->
         <div>
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold text-gray-300">Hasil Generate ({{ form.count }} Link)</h3>
@@ -111,7 +111,42 @@
           <textarea v-model="generatedText" readonly rows="14" class="w-full bg-[#0d131f] border border-gray-700 text-gray-300 text-sm font-mono rounded-md p-4 focus:outline-none scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800"></textarea>
         </div>
 
-        <!-- Kolom Kanan: Thumbnails -->
+        <!-- Kolom 2: Kode Akses -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-gray-300 flex items-center space-x-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd" />
+              </svg>
+              <span>Kode Akses</span>
+            </h3>
+            <button @click="copyAllCodes" :class="copyCodeBtnText === 'Copy All' ? 'bg-purple-600 hover:bg-purple-500' : 'bg-green-600 hover:bg-green-500'" class="text-xs text-white px-3 py-1 rounded transition min-w-[80px] text-center">{{ copyCodeBtnText }}</button>
+          </div>
+          <div class="bg-[#0d131f] border border-gray-700 rounded-md p-3 h-[310px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-[#0d131f] space-y-2">
+            <div v-for="(item, index) in generatedCodes" :key="index" class="flex items-center justify-between bg-[#151b28] border border-gray-700/50 rounded-lg px-3 py-2.5 hover:border-purple-500/30 transition-colors group">
+              <div class="flex-1 min-w-0">
+                <p class="text-[11px] text-gray-500 truncate leading-tight mb-0.5">{{ item.title }}</p>
+                <span class="text-lg font-mono font-bold tracking-[0.25em] text-purple-400">{{ item.code }}</span>
+              </div>
+              <button @click="copySingleCode(item.code, index)" class="ml-3 flex-shrink-0 p-1.5 rounded-md hover:bg-purple-500/20 text-gray-500 hover:text-purple-400 transition-all" :title="'Copy ' + item.code">
+                <svg v-if="copiedIndex !== index" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            <div v-if="generatedCodes.length === 0 || generatedCodes.every(c => !c.code)" class="flex flex-col items-center justify-center h-full text-center py-8">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+              <p class="text-xs text-gray-500">Belum ada kode. Jalankan <strong class="text-gray-400">POST /api/generate-codes</strong> terlebih dahulu.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom 3: Thumbnails -->
         <div>
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold text-gray-300">Thumbnails</h3>
@@ -160,7 +195,10 @@ const videos = ref([])
 const syncing = ref(false)
 const generatedText = ref('')
 const copyBtnText = ref('Copy All')
+const copyCodeBtnText = ref('Copy All')
+const copiedIndex = ref(-1)
 const generatedVideos = ref([])
+const generatedCodes = ref([])
 const currentIndex = ref(0)
 
 const form = ref({
@@ -239,6 +277,7 @@ const generateLinks = () => {
 
   let result = ''
   const domain = form.value.domain.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const codes = []
 
   selected.forEach(vid => {
     // Ambil 5 karakter terakhir dari slug (Unik ID)
@@ -246,6 +285,13 @@ const generateLinks = () => {
 
     // Susun URL hanya menggunakan ID unik ditambah akhiran .mp4
     const url = `https://${domain}${form.value.pathFormat}${shortId}.mp4`
+
+    // Kumpulkan kode akses
+    codes.push({
+      title: vid.title,
+      code: vid.code || null,
+      url: url
+    })
 
     // Susun Format Teks
     if (form.value.postModel === 'model1') {
@@ -258,6 +304,8 @@ const generateLinks = () => {
   })
 
   generatedText.value = result.trim()
+  generatedCodes.value = codes
+  copiedIndex.value = -1
 }
 
 const copyToClipboard = () => {
@@ -267,6 +315,35 @@ const copyToClipboard = () => {
       setTimeout(() => {
         copyBtnText.value = 'Copy All'
       }, 2000)
+    })
+    .catch(err => console.error('Gagal copy: ', err))
+}
+
+// Copy semua kode akses sekaligus
+const copyAllCodes = () => {
+  const allCodes = generatedCodes.value
+    .filter(c => c.code)
+    .map(c => `${c.title}\nKode: ${c.code}\n${c.url}`)
+    .join('\n\n')
+  
+  navigator.clipboard.writeText(allCodes)
+    .then(() => {
+      copyCodeBtnText.value = 'Tercopy! ✅'
+      setTimeout(() => {
+        copyCodeBtnText.value = 'Copy All'
+      }, 2000)
+    })
+    .catch(err => console.error('Gagal copy kode: ', err))
+}
+
+// Copy kode satuan
+const copySingleCode = (code, index) => {
+  navigator.clipboard.writeText(code)
+    .then(() => {
+      copiedIndex.value = index
+      setTimeout(() => {
+        copiedIndex.value = -1
+      }, 1500)
     })
     .catch(err => console.error('Gagal copy: ', err))
 }
