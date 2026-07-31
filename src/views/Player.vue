@@ -30,13 +30,13 @@
 
         <!-- Video Player Wrapper -->
         <div class="relative w-full pt-[56.25%] bg-black rounded-lg md:rounded-2xl overflow-hidden shadow-2xl shadow-black/50 border border-gray-800 mb-6">
-          <iframe 
-            :src="`https://iframe.mediadelivery.net/embed/681218/${video.bunny_id}?autoplay=true`" 
-            loading="lazy" 
-            style="border:0;position:absolute;top:0;height:100%;width:100%;" 
-            allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;" 
-            allowfullscreen="true">
-          </iframe>
+          <video 
+            ref="videoPlayer"
+            class="absolute top-0 left-0 w-full h-full object-cover" 
+            controls 
+            playsinline
+            :poster="video.storage_type === 'r2' ? `https://pub-1880d72cd0f343999d3197d949ff8213.r2.dev/${video.slug}/thumbnail.jpg` : `https://vz-80a83061-403.b-cdn.net/${video.bunny_id}/thumbnail.jpg`">
+          </video>
         </div>
 
         <!-- Video Details -->
@@ -71,12 +71,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import axios from 'axios'
+import Hls from 'hls.js'
 
 const route = useRoute()
 const video = ref(null)
+const videoPlayer = ref(null)
 const loading = ref(true)
 const error = ref('')
 
@@ -94,6 +96,22 @@ const fetchVideo = async () => {
     const res = await api.get(`/video/${slug}`)
     if (res.data.success) {
       video.value = res.data.video
+      
+      // Setup HLS Player
+      await nextTick()
+      if (videoPlayer.value) {
+        const videoSrc = video.value.storage_type === 'r2' 
+          ? `https://pub-1880d72cd0f343999d3197d949ff8213.r2.dev/${video.value.slug}/playlist.m3u8`
+          : `https://vz-80a83061-403.b-cdn.net/${video.value.bunny_id}/playlist.m3u8`
+          
+        if (Hls.isSupported()) {
+          const hls = new Hls()
+          hls.loadSource(videoSrc)
+          hls.attachMedia(videoPlayer.value)
+        } else if (videoPlayer.value.canPlayType('application/vnd.apple.mpegurl')) {
+          videoPlayer.value.src = videoSrc
+        }
+      }
     } else {
       error.value = 'Video tidak ditemukan.'
     }

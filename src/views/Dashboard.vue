@@ -16,12 +16,6 @@
           </svg>
           <h2 class="text-lg font-bold">Pengaturan</h2>
         </div>
-        <button @click="syncBunny" :disabled="syncing" class="flex items-center justify-center space-x-2 bg-slate-700/50 hover:bg-slate-600 border border-slate-600 text-xs md:text-sm font-semibold text-gray-200 px-4 py-2 rounded-md transition disabled:opacity-50 w-full md:w-auto">
-          <svg xmlns="http://www.w3.org/.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>{{ syncing ? 'SYNCING...' : 'SYNC DARI BUNNY' }}</span>
-        </button>
       </div>
 
       <!-- Form Grid -->
@@ -31,7 +25,7 @@
           <label class="block text-xs font-bold text-gray-400 tracking-wider uppercase">Domain (Tanpa https://)</label>
           <div class="relative">
             <input v-model="form.domain" type="text" placeholder="videxy.cam" class="w-full bg-[#0d131f] border border-gray-700 text-gray-200 text-sm rounded-md px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
-            <button v-if="form.domain" @click="form.domain = ''" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300">
+            <button v-if="form.domain" @click="form.domain = ''" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300 cursor-pointer">
               <svg xmlns="http://www.w3.org/.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
               </svg>
@@ -90,7 +84,7 @@
 
       <!-- Generate Button -->
       <div class="flex justify-center -mb-10 md:-mb-12 relative z-10">
-        <button @click="generateLinks" class="flex items-center justify-center space-x-2 bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-500 shadow-xl px-6 md:px-8 py-3 rounded-full text-white text-sm md:text-base font-bold tracking-wide transition-all transform hover:scale-105 w-11/12 md:w-auto">
+        <button @click="generateLinks" class="flex items-center justify-center space-x-2 bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-500 shadow-xl px-6 md:px-8 py-3 rounded-full text-white text-sm md:text-base font-bold tracking-wide transition-all transform hover:scale-105 w-11/12 md:w-auto cursor-pointer">
           <svg xmlns="http://www.w3.org/.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
           </svg>
@@ -106,7 +100,7 @@
         <div>
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold text-gray-300">Hasil Generate ({{ form.count }} Link)</h3>
-            <button @click="copyToClipboard" :class="copyBtnText === 'Copy All' ? 'bg-blue-600 hover:bg-blue-500' : 'bg-green-600 hover:bg-green-500'" class="text-xs text-white px-3 py-1 rounded transition min-w-[80px] text-center">{{ copyBtnText }}</button>
+            <button @click="copyToClipboard" :class="copyBtnText === 'Copy All' ? 'bg-blue-600 hover:bg-blue-500' : 'bg-green-600 hover:bg-green-500'" class="text-xs text-white px-3 py-1 rounded transition min-w-[80px] text-center cursor-pointer">{{ copyBtnText }}</button>
           </div>
           <textarea v-model="generatedText" readonly rows="14" class="w-full bg-[#0d131f] border border-gray-700 text-gray-300 text-sm font-mono rounded-md p-4 focus:outline-none scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800"></textarea>
         </div>
@@ -120,7 +114,7 @@
               </svg>
               <span>Kode Akses</span>
             </h3>
-            <button @click="copyAllCodes" :class="copyCodeBtnText === 'Copy All' ? 'bg-purple-600 hover:bg-purple-500' : 'bg-green-600 hover:bg-green-500'" class="text-xs text-white px-3 py-1 rounded transition min-w-[80px] text-center">{{ copyCodeBtnText }}</button>
+            <button @click="copyAllCodes" :class="copyCodeBtnText === 'Copy All' ? 'bg-purple-600 hover:bg-purple-500' : 'bg-green-600 hover:bg-green-500'" class="text-xs text-white px-3 py-1 rounded transition min-w-[80px] text-center cursor-pointer">{{ copyCodeBtnText }}</button>
           </div>
           <div class="bg-[#0d131f] border border-gray-700 rounded-md p-3 h-[310px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-[#0d131f] space-y-2">
             <div v-for="(item, index) in generatedCodes" :key="index" class="flex items-center justify-between bg-[#151b28] border border-gray-700/50 rounded-lg px-3 py-2.5 hover:border-purple-500/30 transition-colors group">
@@ -128,7 +122,7 @@
                 <p class="text-[11px] text-gray-500 truncate leading-tight mb-0.5">{{ item.title }}</p>
                 <span class="text-lg font-mono font-bold tracking-[0.25em] text-purple-400">{{ item.code }}</span>
               </div>
-              <button @click="copySingleCode(item.code, index)" class="ml-3 flex-shrink-0 p-1.5 rounded-md hover:bg-purple-500/20 text-gray-500 hover:text-purple-400 transition-all" :title="'Copy ' + item.code">
+              <button @click="copySingleCode(item.code, index)" class="ml-3 flex-shrink-0 p-1.5 rounded-md hover:bg-purple-500/20 text-gray-500 hover:text-purple-400 transition-all cursor-pointer" :title="'Copy ' + item.code">
                 <svg v-if="copiedIndex !== index" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
@@ -154,7 +148,7 @@
           <div class="grid grid-cols-2 gap-4 h-[310px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-[#0d131f] pr-2">
             <div v-for="vid in generatedVideos" :key="vid.id" class="bg-[#0d131f] rounded-lg border border-gray-700 overflow-hidden flex flex-col">
               <div @click="downloadThumbnail(vid)" class="w-full relative pt-[56.25%] bg-black cursor-pointer group" title="Klik untuk Download Foto">
-                <img :src="`https://vz-80a83061-403.b-cdn.net/${vid.bunny_id}/thumbnail.jpg`" class="absolute top-0 left-0 w-full h-full object-cover group-hover:opacity-60 transition-opacity duration-300" :alt="vid.title">
+                <img :src="vid.storage_type === 'r2' ? `https://pub-1880d72cd0f343999d3197d949ff8213.r2.dev/${vid.slug}/thumbnail.jpg` : `https://vz-80a83061-403.b-cdn.net/${vid.bunny_id}/thumbnail.jpg`" class="absolute top-0 left-0 w-full h-full object-cover group-hover:opacity-60 transition-opacity duration-300" :alt="vid.title">
                 
                 <!-- Icon Download Muncul Saat Hover -->
                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
@@ -303,6 +297,18 @@ const generateLinks = () => {
     }
   })
 
+  // Append Telegram Link at the bottom based on the model format
+  const telegramUrl = 'https://t.me/asupanindobokep';
+  const telegramTitle = 'Join Grup Telegram';
+  
+  if (form.value.postModel === 'model1') {
+    result += `\n${telegramUrl}`
+  } else if (form.value.postModel === 'model2') {
+    result += `${telegramTitle}\n${telegramUrl}\n\n`
+  } else if (form.value.postModel === 'model3') {
+    result += `<p>${telegramTitle}<br><a href="${telegramUrl}">${telegramUrl}</a></p>\n`
+  }
+
   generatedText.value = result.trim()
   generatedCodes.value = codes
   copiedIndex.value = -1
@@ -349,7 +355,9 @@ const copySingleCode = (code, index) => {
 }
 
 const downloadThumbnail = async (vid) => {
-  const url = `https://vz-80a83061-403.b-cdn.net/${vid.bunny_id}/thumbnail.jpg`
+  const url = vid.storage_type === 'r2' 
+    ? `https://pub-1880d72cd0f343999d3197d949ff8213.r2.dev/${vid.slug}/thumbnail.jpg` 
+    : `https://vz-80a83061-403.b-cdn.net/${vid.bunny_id}/thumbnail.jpg`
   try {
     const response = await fetch(url)
     if (!response.ok) throw new Error('Network error')
